@@ -2,6 +2,7 @@
 
 No redaction needed: public scraping, no API token.
 """
+
 from __future__ import annotations
 
 from typing import Any

@@ -25,6 +25,7 @@ keep the bundle small and focused on Italian comuni. Region/province come
 straight from the comuni file; the province CSV is only used to expand the
 province sigla into a full readable name.
 """
+
 import csv
 import gzip
 import json
@@ -71,9 +72,7 @@ def build(comuni_path: str, province_path: str, out_path: str) -> None:
         sorted_regions[region] = {}
         for prov in sorted(regions[region]):
             cities = regions[region][prov]
-            sorted_regions[region][prov] = {
-                c: cities[c] for c in sorted(cities)
-            }
+            sorted_regions[region][prov] = {c: cities[c] for c in sorted(cities)}
 
     data = {"regions": sorted_regions}
 
@@ -88,8 +87,10 @@ def build(comuni_path: str, province_path: str, out_path: str) -> None:
     print(f"Comuni processati : {count}")
     print(f"Regioni           : {n_regions}")
     print(f"Province (label)  : {n_prov}")
-    print(f"JSON non compresso: {len(raw)/1024:.1f} KB")
-    print(f"File compresso    : {os.path.getsize(out_path)/1024:.1f} KB -> {out_path}")
+    print(f"JSON non compresso: {len(raw) / 1024:.1f} KB")
+    print(
+        f"File compresso    : {os.path.getsize(out_path) / 1024:.1f} KB -> {out_path}"
+    )
 
 
 if __name__ == "__main__":

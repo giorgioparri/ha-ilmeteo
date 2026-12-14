@@ -5,6 +5,7 @@ The dataset is a gzipped JSON file shipped with the integration:
 
 It is loaded once, off the event loop, and cached in memory.
 """
+
 from __future__ import annotations
 
 import gzip

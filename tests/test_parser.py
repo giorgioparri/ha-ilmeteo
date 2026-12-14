@@ -3,6 +3,7 @@
 Run with:  python -m pytest tests/  (or just python tests/test_parser.py)
 These tests have no Home Assistant dependency.
 """
+
 import os
 import sys
 
@@ -66,7 +67,6 @@ def test_condition_day_night():
     assert map_condition("Sereno", "101") == "clear-night"
     assert map_condition("Temporale", "10") == "lightning-rainy"
     assert map_condition("qualcosa di ignoto", "999") is None
-
 
 
 # --- Location dataset tests ---

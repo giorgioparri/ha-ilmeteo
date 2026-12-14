@@ -3,6 +3,7 @@
 Flows: initial setup (user -> province -> city -> details), Reconfigure
 (change location only), Options (change name and/or enabled sensors).
 """
+
 from __future__ import annotations
 
 import logging
@@ -62,9 +63,7 @@ def _sensor_selector() -> selector.SelectSelector:
     return selector.SelectSelector(
         selector.SelectSelectorConfig(
             options=[
-                selector.SelectOptionDict(
-                    value=s, label=_SENSOR_LABELS.get(s, s)
-                )
+                selector.SelectOptionDict(value=s, label=_SENSOR_LABELS.get(s, s))
                 for s in ALL_OPTIONAL_SENSORS
             ],
             multiple=True,
@@ -77,9 +76,7 @@ def _dpc_entity_selector() -> selector.EntitySelector:
     """Picker for the sensor.dpc_alert entity from the DPC Alert custom component
     (github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert).
     Leave blank if not installed."""
-    return selector.EntitySelector(
-        selector.EntitySelectorConfig(domain="sensor")
-    )
+    return selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor"))
 
 
 def _notify_targets_selector(
@@ -174,9 +171,7 @@ class IlMeteoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         regions = await self.hass.async_add_executor_job(location_data.get_regions)
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema(
-                {vol.Required(CONF_REGION): vol.In(regions)}
-            ),
+            data_schema=vol.Schema({vol.Required(CONF_REGION): vol.In(regions)}),
         )
 
     async def async_step_province(
@@ -192,9 +187,7 @@ class IlMeteoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
         return self.async_show_form(
             step_id="province",
-            data_schema=vol.Schema(
-                {vol.Required(CONF_PROVINCE): vol.In(provinces)}
-            ),
+            data_schema=vol.Schema({vol.Required(CONF_PROVINCE): vol.In(provinces)}),
             description_placeholders={"region": self._region},
         )
 
@@ -271,8 +264,12 @@ class IlMeteoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     vol.Optional(
                         OPT_ALERT_NOTIFICATIONS, default=DEFAULT_ALERT_NOTIFICATIONS
                     ): selector.BooleanSelector(),
-                    vol.Optional(OPT_DPC_ALERT_ENTITY, default=vol.UNDEFINED): _dpc_entity_selector(),
-                    vol.Optional(OPT_DPC_VIGILANCE_ENTITY, default=vol.UNDEFINED): _dpc_entity_selector(),
+                    vol.Optional(
+                        OPT_DPC_ALERT_ENTITY, default=vol.UNDEFINED
+                    ): _dpc_entity_selector(),
+                    vol.Optional(
+                        OPT_DPC_VIGILANCE_ENTITY, default=vol.UNDEFINED
+                    ): _dpc_entity_selector(),
                     vol.Optional(
                         OPT_NOTIFY_TARGETS, default=[]
                     ): _notify_targets_selector(self.hass),
@@ -376,7 +373,9 @@ class IlMeteoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             },
                         )
 
-        current_city = self._city_name if self._city_name in city_names else city_names[0]
+        current_city = (
+            self._city_name if self._city_name in city_names else city_names[0]
+        )
         return self.async_show_form(
             step_id="reconfigure_city",
             data_schema=vol.Schema(
@@ -416,8 +415,12 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         current_alerts = self._entry.options.get(
             OPT_ALERT_NOTIFICATIONS, DEFAULT_ALERT_NOTIFICATIONS
         )
-        current_dpc_entity = self._entry.options.get(OPT_DPC_ALERT_ENTITY) or vol.UNDEFINED
-        current_dpc_vigilance = self._entry.options.get(OPT_DPC_VIGILANCE_ENTITY) or vol.UNDEFINED
+        current_dpc_entity = (
+            self._entry.options.get(OPT_DPC_ALERT_ENTITY) or vol.UNDEFINED
+        )
+        current_dpc_vigilance = (
+            self._entry.options.get(OPT_DPC_VIGILANCE_ENTITY) or vol.UNDEFINED
+        )
         current_notify_targets = self._entry.options.get(OPT_NOTIFY_TARGETS, [])
         return self.async_show_form(
             step_id="init",

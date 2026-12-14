@@ -1,4 +1,5 @@
 """DataUpdateCoordinator for iLMeteo.it (box scraper)."""
+
 from __future__ import annotations
 
 import logging
@@ -62,9 +63,7 @@ class IlMeteoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
 
         if not current and not daily and not days:
-            raise UpdateFailed(
-                f"All iLMeteo box fetches failed for {self.place_name}"
-            )
+            raise UpdateFailed(f"All iLMeteo box fetches failed for {self.place_name}")
 
         _LOGGER.debug(
             "Fetched data for %s: current=%s, %s daily summaries, %s hourly days",

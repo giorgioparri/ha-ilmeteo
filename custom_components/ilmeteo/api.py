@@ -1,4 +1,5 @@
 """iLMeteo.it box-widget scraper client."""
+
 from __future__ import annotations
 
 import html
@@ -105,6 +106,7 @@ class IlMeteoScraper:
 # HTML parsing
 # ---------------------------------------------------------------------------
 
+
 def parse_box(html_text: str) -> dict[str, Any]:
     """Parse the tri1 box into {city, url, date, hours: [...]}."""
     result: dict[str, Any] = {"city": None, "url": None, "date": None, "hours": []}
@@ -207,12 +209,29 @@ def _parse_precip(cell: str) -> float:
 
 # 16-point compass -> degrees
 WIND_DIR_DEGREES = {
-    "N": 0, "NNE": 22.5, "NE": 45, "ENE": 67.5,
-    "E": 90, "ESE": 112.5, "SE": 135, "SSE": 157.5,
-    "S": 180, "SSW": 202.5, "SW": 225, "WSW": 247.5,
-    "W": 270, "WNW": 292.5, "NW": 315, "NNW": 337.5,
-    "O": 270, "NO": 315, "NNO": 337.5, "ONO": 292.5,
-    "OSO": 247.5, "SO": 225, "SSO": 202.5,
+    "N": 0,
+    "NNE": 22.5,
+    "NE": 45,
+    "ENE": 67.5,
+    "E": 90,
+    "ESE": 112.5,
+    "SE": 135,
+    "SSE": 157.5,
+    "S": 180,
+    "SSW": 202.5,
+    "SW": 225,
+    "WSW": 247.5,
+    "W": 270,
+    "WNW": 292.5,
+    "NW": 315,
+    "NNW": 337.5,
+    "O": 270,
+    "NO": 315,
+    "NNO": 337.5,
+    "ONO": 292.5,
+    "OSO": 247.5,
+    "SO": 225,
+    "SSO": 202.5,
 }
 
 

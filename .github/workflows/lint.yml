@@ -16,5 +16,23 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version-file: .python-version
-      - run: pip install ruff
+      # The exact ruff version is required-version in pyproject.toml, the same
+      # one that pins it on the desktop.
+      - name: Install ruff
+        run: pip install "ruff$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["tool"]["ruff"]["required-version"])')"
       - run: ruff check .
+      - run: ruff format --check .
+
+  yaml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install yamllint and actionlint
+        run: |
+          pipx install yamllint==1.38.0
+          pipx install actionlint-py==1.7.12.25
+      - run: yamllint .
+      # actionlint checks every run: block with shellcheck, and silently skips
+      # that check when shellcheck is missing: make sure it is there.
+      - run: shellcheck --version
+      - run: actionlint

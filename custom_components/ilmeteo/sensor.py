@@ -4,6 +4,7 @@ Off by default; enabled via the Options flow or at initial setup. Single-
 value snapshots of today only (current reading or day1 row 0), never the
 multi-day forecast.
 """
+
 from __future__ import annotations
 
 import logging

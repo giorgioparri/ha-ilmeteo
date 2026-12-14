@@ -1,4 +1,5 @@
 """iLMeteo.it Weather entity (real1 + day1 + tri1 backend)."""
+
 from __future__ import annotations
 
 import logging
@@ -72,9 +73,7 @@ class IlMeteoWeather(CoordinatorEntity[IlMeteoCoordinator], WeatherEntity):
         WeatherEntityFeature.FORECAST_DAILY | WeatherEntityFeature.FORECAST_HOURLY
     )
 
-    def __init__(
-        self, coordinator: IlMeteoCoordinator, entry: ConfigEntry
-    ) -> None:
+    def __init__(self, coordinator: IlMeteoCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator)
         self._place_name = entry.data[CONF_PLACE_NAME]
         self._site_number = entry.data[CONF_SITE_NUMBER]
@@ -162,14 +161,19 @@ class IlMeteoWeather(CoordinatorEntity[IlMeteoCoordinator], WeatherEntity):
             precip = None
             if tri_day:
                 precip = round(
-                    sum(h.get("precipitation") or 0.0 for h in tri_day.get("hours") or []),
+                    sum(
+                        h.get("precipitation") or 0.0
+                        for h in tri_day.get("hours") or []
+                    ),
                     2,
                 )
             date_str = tri_day.get("date") if tri_day else None
 
             forecasts.append(
                 Forecast(
-                    datetime=_iso_date(date_str) if date_str else dt_util.now().isoformat(),
+                    datetime=_iso_date(date_str)
+                    if date_str
+                    else dt_util.now().isoformat(),
                     native_temperature=d.get("temp_max"),
                     native_templow=d.get("temp_min"),
                     native_precipitation=precip,
@@ -188,9 +192,7 @@ class IlMeteoWeather(CoordinatorEntity[IlMeteoCoordinator], WeatherEntity):
         for day in self._days:
             for h in day.get("hours") or []:
                 dt = _parse_slot_time(day.get("date"), h.get("time"))
-                raw = map_condition(
-                    h.get("condition_text"), h.get("condition_code")
-                )
+                raw = map_condition(h.get("condition_text"), h.get("condition_code"))
                 # tri1 uses night codes (>=100) when iLMeteo provides them,
                 # but not always. Apply the correction from the slot's local
                 # time as a reliable fallback.
@@ -214,6 +216,7 @@ class IlMeteoWeather(CoordinatorEntity[IlMeteoCoordinator], WeatherEntity):
 # Date/time helpers
 # ------------------------------------------------------------------
 
+
 def _iso_date(date_str: str | None) -> str:
     """'DD/MM/YYYY' -> ISO string, labeled local (not converted from UTC)."""
     if not date_str:
@@ -225,9 +228,7 @@ def _iso_date(date_str: str | None) -> str:
         return dt_util.now().isoformat()
 
 
-def _parse_slot_time(
-    date_str: str | None, time_str: str | None
-) -> datetime | None:
+def _parse_slot_time(date_str: str | None, time_str: str | None) -> datetime | None:
     """'DD/MM/YYYY' + 'HH.MM' -> local datetime."""
     if not date_str or not time_str:
         return None
@@ -236,7 +237,7 @@ def _parse_slot_time(
         hour = int(time_str.split(".")[0])
         dt = d.replace(hour=hour, minute=0, second=0, microsecond=0)
         return dt.replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
-    except (ValueError, IndexError):
+    except ValueError, IndexError:
         return None
 
 

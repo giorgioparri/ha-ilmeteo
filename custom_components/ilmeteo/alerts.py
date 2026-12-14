@@ -9,6 +9,7 @@ AlertProvider is deliberately generic so a future provider backed by
 Protezione Civile open data (bollettino di criticità per zona di allerta) or
 by an official iLMeteo feed can be added without touching alert_manager.py.
 """
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -103,8 +104,18 @@ class HeuristicAlertProvider(AlertProvider):
         active = active_alert_ids or frozenset()
 
         alerts: list[WeatherAlert] = []
-        alerts += self._for_day(daily, days, current, index=0, suffix="today", label="oggi", active=active)
-        alerts += self._for_day(daily, days, current, index=1, suffix="tomorrow", label="domani", active=active)
+        alerts += self._for_day(
+            daily, days, current, index=0, suffix="today", label="oggi", active=active
+        )
+        alerts += self._for_day(
+            daily,
+            days,
+            current,
+            index=1,
+            suffix="tomorrow",
+            label="domani",
+            active=active,
+        )
         return alerts
 
     def _for_day(
@@ -149,34 +160,65 @@ class HeuristicAlertProvider(AlertProvider):
 
         if tmax is not None:
             if tmax >= HEAT_ORANGE_C or (heat_active and tmax >= HEAT_ORANGE_C - h):
-                alerts.append(WeatherAlert(
-                    heat_id, "orange", "heat", f"Caldo estremo ({label})",
-                    f"Temperatura massima prevista {label}: {tmax:.0f}°C.", "heuristic", day=suffix,
-                ))
+                alerts.append(
+                    WeatherAlert(
+                        heat_id,
+                        "orange",
+                        "heat",
+                        f"Caldo estremo ({label})",
+                        f"Temperatura massima prevista {label}: {tmax:.0f}°C.",
+                        "heuristic",
+                        day=suffix,
+                    )
+                )
             elif tmax >= HEAT_YELLOW_C or (heat_active and tmax >= HEAT_YELLOW_C - h):
-                alerts.append(WeatherAlert(
-                    heat_id, "yellow", "heat", f"Caldo intenso ({label})",
-                    f"Temperatura massima prevista {label}: {tmax:.0f}°C.", "heuristic", day=suffix,
-                ))
+                alerts.append(
+                    WeatherAlert(
+                        heat_id,
+                        "yellow",
+                        "heat",
+                        f"Caldo intenso ({label})",
+                        f"Temperatura massima prevista {label}: {tmax:.0f}°C.",
+                        "heuristic",
+                        day=suffix,
+                    )
+                )
 
         if tmin is not None:
             if tmin <= COLD_ORANGE_C or (cold_active and tmin <= COLD_ORANGE_C + c):
-                alerts.append(WeatherAlert(
-                    cold_id, "orange", "cold", f"Gelo intenso ({label})",
-                    f"Temperatura minima prevista {label}: {tmin:.0f}°C.", "heuristic", day=suffix,
-                ))
+                alerts.append(
+                    WeatherAlert(
+                        cold_id,
+                        "orange",
+                        "cold",
+                        f"Gelo intenso ({label})",
+                        f"Temperatura minima prevista {label}: {tmin:.0f}°C.",
+                        "heuristic",
+                        day=suffix,
+                    )
+                )
             elif tmin <= COLD_YELLOW_C or (cold_active and tmin <= COLD_YELLOW_C + c):
-                alerts.append(WeatherAlert(
-                    cold_id, "yellow", "cold", f"Gelo ({label})",
-                    f"Temperatura minima prevista {label}: {tmin:.0f}°C.", "heuristic", day=suffix,
-                ))
+                alerts.append(
+                    WeatherAlert(
+                        cold_id,
+                        "yellow",
+                        "cold",
+                        f"Gelo ({label})",
+                        f"Temperatura minima prevista {label}: {tmin:.0f}°C.",
+                        "heuristic",
+                        day=suffix,
+                    )
+                )
 
         return alerts
 
     @staticmethod
     def _wind(
-        summary: dict[str, Any], current: dict[str, Any],
-        suffix: str, label: str, active: frozenset[str]
+        summary: dict[str, Any],
+        current: dict[str, Any],
+        suffix: str,
+        label: str,
+        active: frozenset[str],
     ) -> list[WeatherAlert]:
         speed = summary.get("wind_speed")
         if speed is None:
@@ -189,15 +231,29 @@ class HeuristicAlertProvider(AlertProvider):
         h = WIND_HYSTERESIS_KMH
 
         if speed >= WIND_ORANGE_KMH or (wind_active and speed >= WIND_ORANGE_KMH - h):
-            return [WeatherAlert(
-                wind_id, "orange", "wind", f"Vento forte ({label})",
-                f"Velocità del vento prevista {label}: {speed:.0f} km/h.", "heuristic", day=suffix,
-            )]
+            return [
+                WeatherAlert(
+                    wind_id,
+                    "orange",
+                    "wind",
+                    f"Vento forte ({label})",
+                    f"Velocità del vento prevista {label}: {speed:.0f} km/h.",
+                    "heuristic",
+                    day=suffix,
+                )
+            ]
         if speed >= WIND_YELLOW_KMH or (wind_active and speed >= WIND_YELLOW_KMH - h):
-            return [WeatherAlert(
-                wind_id, "yellow", "wind", f"Vento sostenuto ({label})",
-                f"Velocità del vento prevista {label}: {speed:.0f} km/h.", "heuristic", day=suffix,
-            )]
+            return [
+                WeatherAlert(
+                    wind_id,
+                    "yellow",
+                    "wind",
+                    f"Vento sostenuto ({label})",
+                    f"Velocità del vento prevista {label}: {speed:.0f} km/h.",
+                    "heuristic",
+                    day=suffix,
+                )
+            ]
         return []
 
     @staticmethod
@@ -210,20 +266,41 @@ class HeuristicAlertProvider(AlertProvider):
 
         alerts: list[WeatherAlert] = []
         if "grandine" in joined:
-            alerts.append(WeatherAlert(
-                f"heuristic_hail_{suffix}", "orange", "hail", f"Rischio grandine ({label})",
-                f"Condizioni compatibili con grandinate {label}.", "heuristic", day=suffix,
-            ))
+            alerts.append(
+                WeatherAlert(
+                    f"heuristic_hail_{suffix}",
+                    "orange",
+                    "hail",
+                    f"Rischio grandine ({label})",
+                    f"Condizioni compatibili con grandinate {label}.",
+                    "heuristic",
+                    day=suffix,
+                )
+            )
         if "temporale forte" in joined or "temporali forti" in joined:
-            alerts.append(WeatherAlert(
-                f"heuristic_storm_{suffix}", "orange", "storm", f"Temporali forti ({label})",
-                f"Previsti temporali forti {label}.", "heuristic", day=suffix,
-            ))
+            alerts.append(
+                WeatherAlert(
+                    f"heuristic_storm_{suffix}",
+                    "orange",
+                    "storm",
+                    f"Temporali forti ({label})",
+                    f"Previsti temporali forti {label}.",
+                    "heuristic",
+                    day=suffix,
+                )
+            )
         elif "temporal" in joined:
-            alerts.append(WeatherAlert(
-                f"heuristic_storm_{suffix}", "yellow", "storm", f"Temporali ({label})",
-                f"Previsti temporali {label}.", "heuristic", day=suffix,
-            ))
+            alerts.append(
+                WeatherAlert(
+                    f"heuristic_storm_{suffix}",
+                    "yellow",
+                    "storm",
+                    f"Temporali ({label})",
+                    f"Previsti temporali {label}.",
+                    "heuristic",
+                    day=suffix,
+                )
+            )
         return alerts
 
     @staticmethod
@@ -235,11 +312,20 @@ class HeuristicAlertProvider(AlertProvider):
             return []
         rain_id = f"heuristic_rain_{suffix}"
         h = RAIN_PROB_HYSTERESIS
-        if prob >= RAIN_PROB_YELLOW or (rain_id in active and prob >= RAIN_PROB_YELLOW - h):
-            return [WeatherAlert(
-                rain_id, "yellow", "rain", f"Piogge probabili ({label})",
-                f"Probabilità di precipitazioni {label}: {prob:.0f}%.", "heuristic", day=suffix,
-            )]
+        if prob >= RAIN_PROB_YELLOW or (
+            rain_id in active and prob >= RAIN_PROB_YELLOW - h
+        ):
+            return [
+                WeatherAlert(
+                    rain_id,
+                    "yellow",
+                    "rain",
+                    f"Piogge probabili ({label})",
+                    f"Probabilità di precipitazioni {label}: {prob:.0f}%.",
+                    "heuristic",
+                    day=suffix,
+                )
+            ]
         return []
 
 
@@ -274,7 +360,10 @@ class DpcSensorAlertProvider(AlertProvider):
         self.entity_id = entity_id
 
     async def async_get_alerts(
-        self, coordinator_data: dict[str, Any], citta: str, place_name: str,
+        self,
+        coordinator_data: dict[str, Any],
+        citta: str,
+        place_name: str,
         active_alert_ids: frozenset[str] | None = None,
     ) -> list[WeatherAlert]:
         state = self.hass.states.get(self.entity_id)
@@ -293,16 +382,21 @@ class DpcSensorAlertProvider(AlertProvider):
                     continue
                 risk = event.get("risk", "?")
                 level_label = DPC_LEVEL_LABEL.get(level, "Allerta")
-                title = f"Protezione Civile: {level_label} per rischio {risk} ({day_label})"
+                title = (
+                    f"Protezione Civile: {level_label} per rischio {risk} ({day_label})"
+                )
                 message = f"Protezione Civile: {level_label} per rischio {risk} — {day_label}."
-                alerts.append(WeatherAlert(
-                    f"dpc_{risk.lower()}_{day_key}", severity,
-                    DPC_RISK_KIND.get(risk, "other"),
-                    title,
-                    message,
-                    "protezione_civile",
-                    day="today" if day_key == "events_today" else "tomorrow",
-                ))
+                alerts.append(
+                    WeatherAlert(
+                        f"dpc_{risk.lower()}_{day_key}",
+                        severity,
+                        DPC_RISK_KIND.get(risk, "other"),
+                        title,
+                        message,
+                        "protezione_civile",
+                        day="today" if day_key == "events_today" else "tomorrow",
+                    )
+                )
 
         # Older versions of the component may not expose events_today/
         # events_tomorrow: fall back to the aggregate today/tomorrow block.
@@ -316,13 +410,17 @@ class DpcSensorAlertProvider(AlertProvider):
                 if severity is None:
                     continue
                 level_label = DPC_LEVEL_LABEL.get(level, "Allerta")
-                alerts.append(WeatherAlert(
-                    f"dpc_{day_key}", severity, "other",
-                    f"Protezione Civile: {level_label} ({day_label})",
-                    f"Protezione Civile: {level_label} — {day_label}.",
-                    "protezione_civile",
-                    day=day_key,
-                ))
+                alerts.append(
+                    WeatherAlert(
+                        f"dpc_{day_key}",
+                        severity,
+                        "other",
+                        f"Protezione Civile: {level_label} ({day_label})",
+                        f"Protezione Civile: {level_label} — {day_label}.",
+                        "protezione_civile",
+                        day=day_key,
+                    )
+                )
 
         return alerts
 
@@ -358,7 +456,10 @@ class DpcVigilanceProvider(AlertProvider):
         self.entity_id = entity_id
 
     async def async_get_alerts(
-        self, coordinator_data: dict[str, Any], citta: str, place_name: str,
+        self,
+        coordinator_data: dict[str, Any],
+        citta: str,
+        place_name: str,
         active_alert_ids: frozenset[str] | None = None,
     ) -> list[WeatherAlert]:
         state = self.hass.states.get(self.entity_id)
@@ -386,13 +487,17 @@ class DpcVigilanceProvider(AlertProvider):
                 if precip:
                     message += f". Precipitazioni: {precip}"
                 message += "."
-                alerts.append(WeatherAlert(
-                    f"dpc_vigilance_{day_key}", day_severity, "rain",
-                    f"Protezione Civile: vigilanza meteorologica ({day_label})",
-                    message,
-                    "protezione_civile_vigilance",
-                    day=day_key,
-                ))
+                alerts.append(
+                    WeatherAlert(
+                        f"dpc_vigilance_{day_key}",
+                        day_severity,
+                        "rain",
+                        f"Protezione Civile: vigilanza meteorologica ({day_label})",
+                        message,
+                        "protezione_civile_vigilance",
+                        day=day_key,
+                    )
+                )
 
             if day_severity is None:
                 continue
@@ -404,19 +509,26 @@ class DpcVigilanceProvider(AlertProvider):
                 value = phenom.get("value", "")
                 distance = phenom.get("distance")
                 direction = phenom.get("direction", "")
-                alert_id = (
-                    f"dpc_vigilance_{day_key}_{event.lower().replace(' ', '_')}"
-                )
-                desc_parts = [f"Protezione Civile: {level_label} — {event} {value}".strip()]
-                if event in PHENOMENA_WITH_LOCATION and distance is not None and direction:
+                alert_id = f"dpc_vigilance_{day_key}_{event.lower().replace(' ', '_')}"
+                desc_parts = [
+                    f"Protezione Civile: {level_label} — {event} {value}".strip()
+                ]
+                if (
+                    event in PHENOMENA_WITH_LOCATION
+                    and distance is not None
+                    and direction
+                ):
                     desc_parts.append(f"a {distance} km in direzione {direction}")
-                alerts.append(WeatherAlert(
-                    alert_id, day_severity,
-                    DPC_VIGILANCE_KIND.get(event, "other"),
-                    f"Protezione Civile: {event} {value} ({day_label})".strip(),
-                    f"{', '.join(desc_parts)} — {day_label}.",
-                    "protezione_civile_vigilance",
-                    day=day_key,
-                ))
+                alerts.append(
+                    WeatherAlert(
+                        alert_id,
+                        day_severity,
+                        DPC_VIGILANCE_KIND.get(event, "other"),
+                        f"Protezione Civile: {event} {value} ({day_label})".strip(),
+                        f"{', '.join(desc_parts)} — {day_label}.",
+                        "protezione_civile_vigilance",
+                        day=day_key,
+                    )
+                )
 
         return alerts

@@ -1,4 +1,5 @@
 """The iLMeteo.it integration (box-widget scraper backend)."""
+
 from __future__ import annotations
 
 import logging

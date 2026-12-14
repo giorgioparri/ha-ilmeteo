@@ -5,6 +5,7 @@ realtime endpoint answers {} for the time being); day/night comes from the
 slot's lightTime, so the 1.x sun-position correction is no longer needed.
 Daily forecasts always use the day variant of the condition.
 """
+
 from __future__ import annotations
 
 from datetime import datetime, time

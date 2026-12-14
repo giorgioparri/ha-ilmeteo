@@ -1,4 +1,5 @@
 """Alert evaluation, dedup/persistence, and batched Home Assistant notification dispatch."""
+
 from __future__ import annotations
 
 import logging
@@ -92,7 +93,9 @@ class IlMeteoAlertManager:
         for provider in self.providers:
             try:
                 alerts += await provider.async_get_alerts(
-                    data, self.citta, self.place_name,
+                    data,
+                    self.citta,
+                    self.place_name,
                     active_alert_ids=frozenset(self._active),
                 )
             except Exception:
@@ -222,10 +225,16 @@ class IlMeteoAlertManager:
                 delay = 10 * (attempt + 1)
                 _LOGGER.debug(
                     "Notify target %s not yet available, retrying in %ds (attempt %d/5)",
-                    target, delay, attempt + 1,
+                    target,
+                    delay,
+                    attempt + 1,
                 )
+
                 async def _retry(_attempt=attempt):
-                    await self._push_with_retry(target, title, message, link, _attempt + 1)
+                    await self._push_with_retry(
+                        target, title, message, link, _attempt + 1
+                    )
+
                 self.hass.loop.call_later(
                     delay, lambda: self.hass.async_create_task(_retry())
                 )

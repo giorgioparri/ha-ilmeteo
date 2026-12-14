@@ -166,10 +166,21 @@ def outlook_to_condition(
 # ---------------------------------------------------------------------------
 
 # Latin-ASCII letters that NFKD does not decompose.
-_LATIN_ASCII = str.maketrans({
-    "ß": "ss", "æ": "ae", "Æ": "AE", "œ": "oe", "Œ": "OE",
-    "ø": "o", "Ø": "O", "đ": "d", "Đ": "D", "ł": "l", "Ł": "L",
-})
+_LATIN_ASCII = str.maketrans(
+    {
+        "ß": "ss",
+        "æ": "ae",
+        "Æ": "AE",
+        "œ": "oe",
+        "Œ": "OE",
+        "ø": "o",
+        "Ø": "O",
+        "đ": "d",
+        "Đ": "D",
+        "ł": "l",
+        "Ł": "L",
+    }
+)
 
 
 def _load_slug_exceptions() -> dict[int, str]:
@@ -185,7 +196,7 @@ def _load_slug_exceptions() -> dict[int, str]:
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
         return {int(place_id): str(slug) for place_id, slug in raw.items()}
-    except (OSError, ValueError, AttributeError):
+    except OSError, ValueError, AttributeError:
         return {}
 
 

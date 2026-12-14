@@ -12,6 +12,7 @@ taken here so it can be tested without HA:
   401s, and the action each gateway error calls for;
 - plan_update: which endpoints to call now, given quota and scope.
 """
+
 from __future__ import annotations
 
 import math
@@ -46,6 +47,7 @@ UNRECOGNIZED_AUTH_GRACE = timedelta(hours=24)
 
 # --- What to request -------------------------------------------------------
 
+
 def request_window(now: datetime) -> tuple[date, date]:
     """Return (first, last) Italian date of the forecast to request."""
     today = now.astimezone(QUOTA_TIMEZONE).date()
@@ -53,6 +55,7 @@ def request_window(now: datetime) -> tuple[date, date]:
 
 
 # --- What to show ----------------------------------------------------------
+
 
 def dew_point(temperature: float | None, humidity: float | None) -> float | None:
     """Dew point in °C from temperature (°C) and relative humidity (%).
@@ -97,6 +100,7 @@ def build_snapshot(
 
 # --- How to react to errors ------------------------------------------------
 
+
 class Action(StrEnum):
     """What the coordinator must do after a failed request."""
 
@@ -136,9 +140,7 @@ class KeyStatus:
         """A request went through: an unknown 401 was not about the key."""
         self.unrecognized_since = None
 
-    def record_error(
-        self, err: IlMeteoError, endpoint: str, now: datetime
-    ) -> Decision:
+    def record_error(self, err: IlMeteoError, endpoint: str, now: datetime) -> Decision:
         """Remember what the error says about the key and pick the action."""
         if isinstance(err, IlMeteoAuthError):
             return Decision(Action.REAUTH)
@@ -162,9 +164,7 @@ class KeyStatus:
         return {
             "out_of_scope": sorted(self.out_of_scope),
             "unrecognized_since": (
-                self.unrecognized_since.isoformat()
-                if self.unrecognized_since
-                else None
+                self.unrecognized_since.isoformat() if self.unrecognized_since else None
             ),
         }
 
@@ -180,12 +180,13 @@ class KeyStatus:
         try:
             since = datetime.fromisoformat(data["unrecognized_since"])
             status.unrecognized_since = since if since.tzinfo else None
-        except (KeyError, TypeError, ValueError):
+        except KeyError, TypeError, ValueError:
             status.unrecognized_since = None
         return status
 
 
 # --- Planning an update ----------------------------------------------------
+
 
 @dataclass(frozen=True, slots=True)
 class Plan:

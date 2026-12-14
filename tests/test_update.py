@@ -5,6 +5,7 @@ No Home Assistant dependency. The coordinator only wires these functions to
 HA (scheduling, storage, notifications, reauth); every decision about what to
 request, what to show and how to react to each gateway error is made here.
 """
+
 import json
 import os
 import random
@@ -61,6 +62,7 @@ HOURLY = parse_hourly(_fixture("api_hourly_5658.json"))
 
 # --- What to request -----------------------------------------------------
 
+
 def test_request_window_is_today_plus_two_in_italy():
     assert request_window(NOW) == (date(2026, 10, 8), date(2026, 10, 10))
 
@@ -72,6 +74,7 @@ def test_request_window_follows_the_italian_date_not_utc():
 
 
 # --- Dew point -----------------------------------------------------------
+
 
 def test_dew_point_known_values():
     # Magnus formula; reference values to 0.1 °C.
@@ -88,6 +91,7 @@ def test_dew_point_missing_or_invalid_input():
 
 
 # --- What to show --------------------------------------------------------
+
 
 def test_snapshot_at_the_fixture_time():
     snap = build_snapshot(DAILY, HOURLY, NOW)
@@ -128,9 +132,12 @@ def test_snapshot_with_nothing_downloaded():
 
 # --- How to react to errors ----------------------------------------------
 
+
 def test_definitive_auth_error_asks_for_reauth():
     status = KeyStatus()
-    decision = status.record_error(IlMeteoAuthError("expired", "x"), ENDPOINT_DAILY, NOW)
+    decision = status.record_error(
+        IlMeteoAuthError("expired", "x"), ENDPOINT_DAILY, NOW
+    )
     assert decision.action is Action.REAUTH
 
 
@@ -196,6 +203,7 @@ def test_key_covering_no_forecast_endpoint_asks_for_reauth():
 
 # --- Planning an update --------------------------------------------------
 
+
 def _tracker(limit=1000):
     return QuotaTracker(limit=limit, rng=random.Random(0))
 
@@ -234,6 +242,7 @@ def test_plan_skips_dropped_endpoints():
 
 
 # --- Persistence ---------------------------------------------------------
+
 
 def test_key_status_round_trip():
     status = KeyStatus()

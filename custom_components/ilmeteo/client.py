@@ -18,6 +18,7 @@ and body into one exception type per behaviour the caller must adopt:
     IlMeteoConnectionError        network, timeout, 5xx, garbled body -> temporary
     IlMeteoRequestError           other 4xx -> a bug on our side
 """
+
 from __future__ import annotations
 
 import json
@@ -52,6 +53,7 @@ _OUT_OF_SCOPE = "OUT_OF_SCOPE"
 
 
 # --- Exceptions ------------------------------------------------------------
+
 
 class IlMeteoError(Exception):
     """Base class for every error raised by this module."""
@@ -128,6 +130,7 @@ def normalize_key(raw: str) -> str:
 
 
 # --- Data model ------------------------------------------------------------
+
 
 @dataclass(frozen=True, slots=True)
 class Region:
@@ -235,6 +238,7 @@ class HourlyForecast:
 
 # --- Parsing ---------------------------------------------------------------
 
+
 def _forecast_rows(payload: Any) -> list[dict[str, Any]]:
     """Return the forecasts list from [{placeId, forecasts: [...]}] or {}."""
     if isinstance(payload, list):
@@ -252,7 +256,7 @@ def _num(value: Any) -> float | None:
         return value
     try:
         return float(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 
@@ -328,7 +332,7 @@ def parse_daily(payload: Any) -> list[DailyForecast]:
     for row in _forecast_rows(payload):
         try:
             day = date.fromisoformat(str(row["forecastTs"])[:10])
-        except (KeyError, ValueError):
+        except KeyError, ValueError:
             continue
         amount = _num(row.get("precipitationInMm"))
         is_snow = (row.get("precipitationDetails") or {}).get("isSnow") is True
@@ -359,7 +363,7 @@ def parse_hourly(payload: Any) -> list[HourlyForecast]:
     for row in _forecast_rows(payload):
         try:
             time = datetime.fromisoformat(str(row["forecastTs"]))
-        except (KeyError, ValueError):
+        except KeyError, ValueError:
             continue
         if time.tzinfo is None:
             continue
@@ -397,9 +401,7 @@ def parse_hourly(payload: Any) -> list[HourlyForecast]:
     return slots
 
 
-def current_slot(
-    slots: list[HourlyForecast], now: datetime
-) -> HourlyForecast | None:
+def current_slot(slots: list[HourlyForecast], now: datetime) -> HourlyForecast | None:
     """Return the slot whose hour contains now, or None if out of range.
 
     Stands in for /forecasts/realtime, which currently answers {}.
@@ -411,6 +413,7 @@ def current_slot(
 
 
 # --- Client ----------------------------------------------------------------
+
 
 class IlMeteoClient:
     """Thin async wrapper around the gateway endpoints the integration uses.

@@ -7,6 +7,7 @@ No Home Assistant dependency. The rules come from iLMeteo, in writing:
   moments after midnight, never before;
 - once the limit message arrives, retrying burns quota and unblocks nothing.
 """
+
 import os
 import random
 import sys
@@ -32,6 +33,7 @@ def _tracker(seed=0, limit=DAILY_LIMIT):
 
 
 # --- Counting ------------------------------------------------------------
+
 
 def test_limit_is_the_documented_one():
     assert DAILY_LIMIT == 1000
@@ -79,6 +81,7 @@ def test_naive_datetimes_are_rejected():
 
 
 # --- Blocking ------------------------------------------------------------
+
 
 def test_block_lasts_until_after_next_italian_midnight():
     t = _tracker()
@@ -133,6 +136,7 @@ def test_delay_bounds_are_a_few_minutes():
 
 # --- Daylight saving time ------------------------------------------------
 
+
 def test_block_on_the_night_summer_time_ends():
     # 25 Oct 2026: clocks go back at 03:00 CEST. Midnight is still CEST.
     t = _tracker()
@@ -149,6 +153,7 @@ def test_block_on_the_first_winter_day():
 
 
 # --- Persistence ---------------------------------------------------------
+
 
 def test_state_round_trip():
     # A restart while blocked must not lose the block: retrying would only

@@ -8,6 +8,7 @@ The heuristic provider reads the coordinator's Snapshot (update.py). Each
 scenario builds only the fields it needs; every other field stays None, as
 when the gateway leaves it out.
 """
+
 import asyncio
 import dataclasses
 import os
@@ -47,6 +48,7 @@ def _ids(alerts):
 
 # --- Snapshot builders ---------------------------------------------------
 
+
 def _day(offset=0, **values):
     """A DailyForecast for TODAY + offset with only the given fields set."""
     fields = {f.name: None for f in dataclasses.fields(DailyForecast)}
@@ -67,16 +69,24 @@ def _slot(hour, offset=0, **values):
 
 
 def _snapshot(daily=(), hourly=(), current=None):
-    return Snapshot(current=current, dew_point=None, hourly=list(hourly), daily=list(daily))
+    return Snapshot(
+        current=current, dew_point=None, hourly=list(hourly), daily=list(daily)
+    )
 
 
 def _heuristic(snapshot, active=None):
-    return _run(HeuristicAlertProvider().async_get_alerts(
-        snapshot, "5658", "Rapolano Terme", active_alert_ids=active,
-    ))
+    return _run(
+        HeuristicAlertProvider().async_get_alerts(
+            snapshot,
+            "5658",
+            "Rapolano Terme",
+            active_alert_ids=active,
+        )
+    )
 
 
 # --- HeuristicAlertProvider: temperatures and rain -----------------------
+
 
 def test_no_alerts_on_empty_data():
     assert _heuristic(_snapshot()) == []
@@ -96,10 +106,12 @@ def test_heat_below_threshold_no_alert():
 
 
 def test_today_and_tomorrow_are_independent_alerts():
-    snap = _snapshot(daily=[
-        _day(0, temperature_max=39),
-        _day(1, temperature_max=20, temperature_min=-6),
-    ])
+    snap = _snapshot(
+        daily=[
+            _day(0, temperature_max=39),
+            _day(1, temperature_max=20, temperature_min=-6),
+        ]
+    )
     ids = _ids(_heuristic(snap))
     assert "heuristic_heat_today" in ids
     assert "heuristic_heat_tomorrow" not in ids
@@ -130,6 +142,7 @@ def test_alerts_carry_day_field():
 
 # --- HeuristicAlertProvider: wind (m/s in, km/h thresholds and text) -----
 
+
 def test_wind_is_converted_to_kmh():
     # 12 m/s = 43.2 km/h: above the 40 km/h yellow threshold.
     alerts = _heuristic(_snapshot(daily=[_day(0, wind_speed=12)]))
@@ -154,6 +167,7 @@ def test_current_wind_only_applies_to_today():
 
 # --- HeuristicAlertProvider: storms and hail from outlook codes ----------
 
+
 def test_hail_detected_from_outlook_code():
     for code in (17, 19, 20):
         snap = _snapshot(daily=[_day(0)], hourly=[_slot(15, outlook=code)])
@@ -168,14 +182,24 @@ def test_storm_with_hail_raises_both_alerts():
 
 
 def test_storm_severity_escalation():
-    mild = _snapshot(daily=[_day(0)], hourly=[
-        _slot(15, outlook=13, precipitation_intensity="COPIOUS"),
-    ])
-    strong = _snapshot(daily=[_day(0)], hourly=[
-        _slot(15, outlook=13, precipitation_intensity="STRONG"),
-    ])
-    mild_storm = next(a for a in _heuristic(mild) if a.alert_id == "heuristic_storm_today")
-    strong_storm = next(a for a in _heuristic(strong) if a.alert_id == "heuristic_storm_today")
+    mild = _snapshot(
+        daily=[_day(0)],
+        hourly=[
+            _slot(15, outlook=13, precipitation_intensity="COPIOUS"),
+        ],
+    )
+    strong = _snapshot(
+        daily=[_day(0)],
+        hourly=[
+            _slot(15, outlook=13, precipitation_intensity="STRONG"),
+        ],
+    )
+    mild_storm = next(
+        a for a in _heuristic(mild) if a.alert_id == "heuristic_storm_today"
+    )
+    strong_storm = next(
+        a for a in _heuristic(strong) if a.alert_id == "heuristic_storm_today"
+    )
     assert mild_storm.severity == "yellow"
     assert strong_storm.severity == "orange"
 
@@ -198,13 +222,17 @@ def test_slots_after_tomorrow_are_ignored():
 
 
 def test_rain_alone_is_not_a_storm():
-    snap = _snapshot(daily=[_day(0)], hourly=[
-        _slot(6, outlook=10, precipitation_intensity="REALLY_STRONG"),
-    ])
+    snap = _snapshot(
+        daily=[_day(0)],
+        hourly=[
+            _slot(6, outlook=10, precipitation_intensity="REALLY_STRONG"),
+        ],
+    )
     assert _heuristic(snap) == []
 
 
 # --- HeuristicAlertProvider: hysteresis ----------------------------------
+
 
 def test_hysteresis_keeps_heat_alert_alive():
     # 34 °C is below HEAT_YELLOW_C (35) but the alert was active: kept alive.
@@ -232,6 +260,7 @@ def test_signature_changes_with_severity():
 
 
 # --- DpcSensorAlertProvider ----------------------------------------------
+
 
 class _FakeState:
     def __init__(self, state, attributes):
@@ -267,14 +296,27 @@ def test_dpc_unavailable_state_returns_no_alerts():
 
 
 def test_dpc_events_today_and_tomorrow():
-    state = _FakeState("2", {
-        "events_today": [
-            {"risk": "Temporali", "alert": "Allerta arancione", "level": 3, "info": "info"},
-        ],
-        "events_tomorrow": [
-            {"risk": "Idrogeologico", "alert": "Allerta gialla", "level": 2, "info": "info2"},
-        ],
-    })
+    state = _FakeState(
+        "2",
+        {
+            "events_today": [
+                {
+                    "risk": "Temporali",
+                    "alert": "Allerta arancione",
+                    "level": 3,
+                    "info": "info",
+                },
+            ],
+            "events_tomorrow": [
+                {
+                    "risk": "Idrogeologico",
+                    "alert": "Allerta gialla",
+                    "level": 2,
+                    "info": "info2",
+                },
+            ],
+        },
+    )
     hass = _FakeHass(state)
     provider = DpcSensorAlertProvider(hass, "sensor.dpc_alert")
     alerts = _run(provider.async_get_alerts(_snapshot(), "1", "Roma"))
@@ -287,9 +329,14 @@ def test_dpc_events_today_and_tomorrow():
 
 
 def test_dpc_ignores_level_below_2():
-    state = _FakeState("1", {
-        "events_today": [{"risk": "Temporali", "alert": "Verde", "level": 1, "info": ""}],
-    })
+    state = _FakeState(
+        "1",
+        {
+            "events_today": [
+                {"risk": "Temporali", "alert": "Verde", "level": 1, "info": ""}
+            ],
+        },
+    )
     hass = _FakeHass(state)
     provider = DpcSensorAlertProvider(hass, "sensor.dpc_alert")
     alerts = _run(provider.async_get_alerts(_snapshot(), "1", "Roma"))
@@ -298,7 +345,9 @@ def test_dpc_ignores_level_below_2():
 
 def test_dpc_falls_back_to_aggregate_today_tomorrow():
     # Older component versions: no events_today/events_tomorrow attributes.
-    state = _FakeState("3", {"today": {"alert": "Allerta arancione", "level": 3, "info": "x"}})
+    state = _FakeState(
+        "3", {"today": {"alert": "Allerta arancione", "level": 3, "info": "x"}}
+    )
     hass = _FakeHass(state)
     provider = DpcSensorAlertProvider(hass, "sensor.dpc_alert")
     alerts = _run(provider.async_get_alerts(_snapshot(), "1", "Roma"))
@@ -306,15 +355,23 @@ def test_dpc_falls_back_to_aggregate_today_tomorrow():
 
 
 def test_dpc_vigilance_day_field():
-    state = _FakeState("2", {
-        "aftertomorrow": {
-            "level": 2,
-            "precipitation": "Diffuse",
-            "phenomena": [
-                {"event": "Venti", "value": "burrasca", "distance": 10, "direction": "NW"},
-            ],
+    state = _FakeState(
+        "2",
+        {
+            "aftertomorrow": {
+                "level": 2,
+                "precipitation": "Diffuse",
+                "phenomena": [
+                    {
+                        "event": "Venti",
+                        "value": "burrasca",
+                        "distance": 10,
+                        "direction": "NW",
+                    },
+                ],
+            },
         },
-    })
+    )
     hass = _FakeHass(state)
     provider = DpcVigilanceProvider(hass, "sensor.dpc_vigilance")
     alerts = _run(provider.async_get_alerts(_snapshot(), "1", "Roma"))

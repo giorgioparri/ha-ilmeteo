@@ -8,6 +8,7 @@ Units are those each sensor had in 1.x: the gateway's m/s are converted to
 km/h here, because changing a sensor's native unit makes the recorder flag
 its long-term statistics and leaves the user to fix them by hand.
 """
+
 from __future__ import annotations
 
 import logging
@@ -96,44 +97,67 @@ class _Spec:
 _SENSOR_SPECS: dict[str, _Spec] = {
     # --- 1.x sensors: names, units and classes unchanged ---------------
     SENSOR_TEMPERATURE: _Spec(
-        "Temperatura", _now("temperature"),
-        SensorDeviceClass.TEMPERATURE, UnitOfTemperature.CELSIUS,
+        "Temperatura",
+        _now("temperature"),
+        SensorDeviceClass.TEMPERATURE,
+        UnitOfTemperature.CELSIUS,
     ),
     SENSOR_HUMIDITY: _Spec(
-        "Umidità", _now("humidity"), SensorDeviceClass.HUMIDITY, PERCENTAGE,
+        "Umidità",
+        _now("humidity"),
+        SensorDeviceClass.HUMIDITY,
+        PERCENTAGE,
     ),
     SENSOR_WIND_SPEED: _Spec(
         "Velocità del vento",
         lambda s: _kmh(s.current.wind_speed) if s.current else None,
-        SensorDeviceClass.WIND_SPEED, UnitOfSpeed.KILOMETERS_PER_HOUR,
+        SensorDeviceClass.WIND_SPEED,
+        UnitOfSpeed.KILOMETERS_PER_HOUR,
     ),
     SENSOR_WIND_BEARING: _Spec(
-        "Direzione del vento", _now("wind_bearing"), None, "°", "mdi:compass-outline",
+        "Direzione del vento",
+        _now("wind_bearing"),
+        None,
+        "°",
+        "mdi:compass-outline",
     ),
     SENSOR_TEMPERATURE_MIN: _Spec(
-        "Temperatura minima (oggi)", _today("temperature_min"),
-        SensorDeviceClass.TEMPERATURE, UnitOfTemperature.CELSIUS,
+        "Temperatura minima (oggi)",
+        _today("temperature_min"),
+        SensorDeviceClass.TEMPERATURE,
+        UnitOfTemperature.CELSIUS,
     ),
     SENSOR_TEMPERATURE_MAX: _Spec(
-        "Temperatura massima (oggi)", _today("temperature_max"),
-        SensorDeviceClass.TEMPERATURE, UnitOfTemperature.CELSIUS,
+        "Temperatura massima (oggi)",
+        _today("temperature_max"),
+        SensorDeviceClass.TEMPERATURE,
+        UnitOfTemperature.CELSIUS,
     ),
     SENSOR_PRECIPITATION_PROBABILITY: _Spec(
-        "Probabilità di precipitazioni", _today("precipitation_probability"),
-        None, PERCENTAGE, "mdi:weather-rainy",
+        "Probabilità di precipitazioni",
+        _today("precipitation_probability"),
+        None,
+        PERCENTAGE,
+        "mdi:weather-rainy",
     ),
     # --- added in 2.0 ---------------------------------------------------
     SENSOR_APPARENT_TEMPERATURE: _Spec(
-        "Temperatura percepita", _now("apparent_temperature"),
-        SensorDeviceClass.TEMPERATURE, UnitOfTemperature.CELSIUS,
+        "Temperatura percepita",
+        _now("apparent_temperature"),
+        SensorDeviceClass.TEMPERATURE,
+        UnitOfTemperature.CELSIUS,
     ),
     SENSOR_DEW_POINT: _Spec(
-        "Punto di rugiada", lambda s: s.dew_point,
-        SensorDeviceClass.TEMPERATURE, UnitOfTemperature.CELSIUS,
+        "Punto di rugiada",
+        lambda s: s.dew_point,
+        SensorDeviceClass.TEMPERATURE,
+        UnitOfTemperature.CELSIUS,
     ),
     SENSOR_PRESSURE: _Spec(
-        "Pressione", _now("pressure"),
-        SensorDeviceClass.ATMOSPHERIC_PRESSURE, UnitOfPressure.HPA,
+        "Pressione",
+        _now("pressure"),
+        SensorDeviceClass.ATMOSPHERIC_PRESSURE,
+        UnitOfPressure.HPA,
     ),
     SENSOR_VISIBILITY: _Spec(
         "Visibilità",
@@ -142,40 +166,62 @@ _SENSOR_SPECS: dict[str, _Spec] = {
             if s.current and s.current.visibility is not None
             else None
         ),
-        SensorDeviceClass.DISTANCE, UnitOfLength.KILOMETERS, "mdi:eye-outline",
+        SensorDeviceClass.DISTANCE,
+        UnitOfLength.KILOMETERS,
+        "mdi:eye-outline",
     ),
     SENSOR_UV_INDEX: _Spec(
-        "Indice UV", _now("uv_index"), None, UV_INDEX, "mdi:sun-wireless-outline",
+        "Indice UV",
+        _now("uv_index"),
+        None,
+        UV_INDEX,
+        "mdi:sun-wireless-outline",
     ),
     SENSOR_SOLAR_IRRADIANCE: _Spec(
         # An estimate from the UV index, not a measurement nor a PV output
-        "Irraggiamento solare stimato", _now("solar_irradiance"),
-        SensorDeviceClass.IRRADIANCE, UnitOfIrradiance.WATTS_PER_SQUARE_METER,
+        "Irraggiamento solare stimato",
+        _now("solar_irradiance"),
+        SensorDeviceClass.IRRADIANCE,
+        UnitOfIrradiance.WATTS_PER_SQUARE_METER,
     ),
     SENSOR_WIND_GUST: _Spec(
         "Raffica",
         lambda s: _kmh(s.current.wind_gust) if s.current else None,
-        SensorDeviceClass.WIND_SPEED, UnitOfSpeed.KILOMETERS_PER_HOUR,
+        SensorDeviceClass.WIND_SPEED,
+        UnitOfSpeed.KILOMETERS_PER_HOUR,
     ),
     SENSOR_PRECIPITATION_HOUR: _Spec(
-        "Precipitazione nell'ora", _now("precipitation"),
-        SensorDeviceClass.PRECIPITATION, UnitOfPrecipitationDepth.MILLIMETERS,
+        "Precipitazione nell'ora",
+        _now("precipitation"),
+        SensorDeviceClass.PRECIPITATION,
+        UnitOfPrecipitationDepth.MILLIMETERS,
     ),
     SENSOR_FREEZING_LEVEL: _Spec(
-        "Quota zero termico", _now("freezing_level"),
-        SensorDeviceClass.DISTANCE, UnitOfLength.METERS, "mdi:snowflake-thermometer",
+        "Quota zero termico",
+        _now("freezing_level"),
+        SensorDeviceClass.DISTANCE,
+        UnitOfLength.METERS,
+        "mdi:snowflake-thermometer",
     ),
     SENSOR_SNOW_LEVEL: _Spec(
-        "Quota neve", _now("snow_level"),
-        SensorDeviceClass.DISTANCE, UnitOfLength.METERS, "mdi:snowflake",
+        "Quota neve",
+        _now("snow_level"),
+        SensorDeviceClass.DISTANCE,
+        UnitOfLength.METERS,
+        "mdi:snowflake",
     ),
     SENSOR_PRECIPITATION_TODAY: _Spec(
-        "Precipitazione totale (oggi)", _today("precipitation"),
-        SensorDeviceClass.PRECIPITATION, UnitOfPrecipitationDepth.MILLIMETERS,
+        "Precipitazione totale (oggi)",
+        _today("precipitation"),
+        SensorDeviceClass.PRECIPITATION,
+        UnitOfPrecipitationDepth.MILLIMETERS,
     ),
     SENSOR_RELIABILITY: _Spec(
-        "Affidabilità previsione (oggi)", _today("reliability"),
-        None, PERCENTAGE, "mdi:check-decagram-outline",
+        "Affidabilità previsione (oggi)",
+        _today("reliability"),
+        None,
+        PERCENTAGE,
+        "mdi:check-decagram-outline",
     ),
 }
 

@@ -6,6 +6,7 @@ real gateway responses saved in tests/fixtures/api_*.json; the HTTP layer is
 tested against a local aiohttp server that plays the gateway's part, so no
 request ever leaves the machine and no quota is spent.
 """
+
 import asyncio
 import contextlib
 import copy
@@ -61,6 +62,7 @@ def _body(message, **extra):
 
 # --- API key -------------------------------------------------------------
 
+
 def test_normalize_key_plain():
     assert normalize_key("abc123") == "abc123"
 
@@ -74,6 +76,7 @@ def test_normalize_key_strips_whitespace_and_bearer():
 
 
 # --- Error classification ------------------------------------------------
+
 
 def test_401_invalid_expired_disabled_are_definitive():
     for message, reason in (
@@ -110,7 +113,9 @@ def test_401_unknown_message_is_not_a_credential_failure():
 
 
 def test_401_without_json_body_is_unrecognized():
-    assert isinstance(classify_error(401, "<html>Unauthorized</html>"), IlMeteoUnrecognizedAuthError)
+    assert isinstance(
+        classify_error(401, "<html>Unauthorized</html>"), IlMeteoUnrecognizedAuthError
+    )
     assert isinstance(classify_error(401, ""), IlMeteoUnrecognizedAuthError)
 
 
@@ -124,6 +129,7 @@ def test_400_is_a_request_error():
 
 
 # --- Places --------------------------------------------------------------
+
 
 def test_parse_place_rapolano():
     place = parse_place(_fixture("api_place_5658.json"))
@@ -162,10 +168,13 @@ def test_parse_place_empty_body_is_none():
 
 # --- Daily forecast ------------------------------------------------------
 
+
 def test_parse_daily_eight_days():
     days = parse_daily(_fixture("api_daily_5658.json"))
     assert len(days) == 8
-    assert [d.date for d in days] == [date(2026, 10, 8) + timedelta(days=i) for i in range(8)]
+    assert [d.date for d in days] == [
+        date(2026, 10, 8) + timedelta(days=i) for i in range(8)
+    ]
 
 
 def test_parse_daily_first_day_values():
@@ -194,6 +203,7 @@ def test_parse_daily_empty():
 
 
 # --- Hourly forecast -----------------------------------------------------
+
 
 def test_parse_hourly_seventy_one_aware_slots():
     slots = parse_hourly(_fixture("api_hourly_5658.json"))
@@ -238,6 +248,7 @@ def test_parse_hourly_null_wind_direction_survives():
 
 # --- Current slot --------------------------------------------------------
 
+
 def test_current_slot_picks_the_hour_containing_now():
     slots = parse_hourly(_fixture("api_hourly_5658.json"))
     slot = current_slot(slots, datetime(2026, 10, 8, 21, 42, tzinfo=ROME))
@@ -247,7 +258,9 @@ def test_current_slot_picks_the_hour_containing_now():
 def test_current_slot_is_timezone_independent():
     slots = parse_hourly(_fixture("api_hourly_5658.json"))
     utc_now = datetime(2026, 10, 8, 19, 42, tzinfo=UTC)  # same instant
-    assert current_slot(slots, utc_now).time == datetime(2026, 10, 8, 21, 0, tzinfo=ROME)
+    assert current_slot(slots, utc_now).time == datetime(
+        2026, 10, 8, 21, 0, tzinfo=ROME
+    )
 
 
 def test_current_slot_on_exact_hour_boundary():
@@ -264,6 +277,7 @@ def test_current_slot_outside_range_is_none():
 
 
 # --- Geography -----------------------------------------------------------
+
 
 def test_parse_regions():
     regions = parse_regions(_fixture("api_regions.json"))
@@ -296,7 +310,8 @@ def test_real_id_marks_places_that_borrow_another_forecast():
     assert testaccio.real_id == 5913
     assert testaccio.is_alias is True
     monte_sacro_alto = next(
-        p for p in parse_places(_fixture("api_search_monte_sacro.json"))
+        p
+        for p in parse_places(_fixture("api_search_monte_sacro.json"))
         if p.name == "Roma Monte Sacro Alto"
     )
     assert monte_sacro_alto.real_id == 8872
@@ -331,6 +346,7 @@ def test_parse_places_skips_garbage_and_handles_empty():
 
 # --- Precipitation intensity ---------------------------------------------
 
+
 def test_hourly_carries_precipitation_intensity():
     slots = parse_hourly(_fixture("api_hourly_5658.json"))
     assert slots[6].precipitation_intensity == "STRONG"  # 06:00, 3.83 mm
@@ -339,7 +355,10 @@ def test_hourly_carries_precipitation_intensity():
 
 
 def test_daily_carries_precipitation_intensity():
-    assert parse_daily(_fixture("api_daily_5658.json"))[0].precipitation_intensity == "SCANT"
+    assert (
+        parse_daily(_fixture("api_daily_5658.json"))[0].precipitation_intensity
+        == "SCANT"
+    )
 
 
 def test_missing_intensity_is_none():
@@ -349,6 +368,7 @@ def test_missing_intensity_is_none():
 
 
 # --- Snow ----------------------------------------------------------------
+
 
 def _hourly_with_snow(row_index=21, amount=2.5):
     payload = copy.deepcopy(_fixture("api_hourly_5658.json"))
@@ -412,6 +432,7 @@ def test_rain_slots_have_no_snowfall():
 
 # --- HTTP client against a fake gateway ----------------------------------
 
+
 class FakeGateway:
     """Local aiohttp server answering like apigateway.ilmeteo.it/v1."""
 
@@ -420,7 +441,10 @@ class FakeGateway:
         self.routes = {}  # path -> (status, body text)
 
     def add(self, path, status, body):
-        self.routes[path] = (status, body if isinstance(body, str) else json.dumps(body))
+        self.routes[path] = (
+            status,
+            body if isinstance(body, str) else json.dumps(body),
+        )
 
     async def handler(self, request):
         self.requests.append(request)
@@ -460,12 +484,22 @@ def test_client_sends_bare_key_and_json_format():
 
 def test_client_daily_and_hourly_paths():
     gw = FakeGateway()
-    gw.add("/v1/forecasts/2026-10-08/daily/COMPOSITE/places/5658", 200, _fixture("api_daily_5658.json"))
-    gw.add("/v1/forecasts/2026-10-08/2026-10-10/hourly/COMPOSITE/places/5658", 200, _fixture("api_hourly_5658.json"))
+    gw.add(
+        "/v1/forecasts/2026-10-08/daily/COMPOSITE/places/5658",
+        200,
+        _fixture("api_daily_5658.json"),
+    )
+    gw.add(
+        "/v1/forecasts/2026-10-08/2026-10-10/hourly/COMPOSITE/places/5658",
+        200,
+        _fixture("api_hourly_5658.json"),
+    )
 
     async def scenario(client):
         daily = await client.async_get_daily(5658, date(2026, 10, 8))
-        hourly = await client.async_get_hourly(5658, date(2026, 10, 8), date(2026, 10, 10))
+        hourly = await client.async_get_hourly(
+            5658, date(2026, 10, 8), date(2026, 10, 10)
+        )
         return daily, hourly
 
     daily, hourly = asyncio.run(_with_gateway(gw, "k", scenario))
@@ -554,8 +588,14 @@ def test_client_unreachable_host_is_connection_error():
 def test_client_geography_paths():
     gw = FakeGateway()
     gw.add("/v1/geography/regions", 200, _fixture("api_regions.json"))
-    gw.add("/v1/geography/regions/TOS/provinces", 200, _fixture("api_provinces_tos.json"))
-    gw.add("/v1/geography/regions/TOS/provinces/SI/places", 200, _fixture("api_places_tos_si.json"))
+    gw.add(
+        "/v1/geography/regions/TOS/provinces", 200, _fixture("api_provinces_tos.json")
+    )
+    gw.add(
+        "/v1/geography/regions/TOS/provinces/SI/places",
+        200,
+        _fixture("api_places_tos_si.json"),
+    )
 
     async def scenario(client):
         return (
@@ -570,7 +610,11 @@ def test_client_geography_paths():
 
 def test_client_search_encodes_the_query_and_limits_to_italy():
     gw = FakeGateway()
-    gw.add("/v1/geography/places/search/monte sacro", 200, _fixture("api_search_monte_sacro.json"))
+    gw.add(
+        "/v1/geography/places/search/monte sacro",
+        200,
+        _fixture("api_search_monte_sacro.json"),
+    )
 
     async def scenario(client):
         return await client.async_search("monte sacro", limit=10)
@@ -598,7 +642,9 @@ def test_client_nearby_passes_radius_explicitly():
     # The gateway's default radius is a few km: around Rapolano it returned
     # only Rapolano itself. 15 km brings in the neighbouring comuni.
     gw = FakeGateway()
-    gw.add("/v1/geography/places/coordinates", 200, _fixture("api_nearby_5658_15km.json"))
+    gw.add(
+        "/v1/geography/places/coordinates", 200, _fixture("api_nearby_5658_15km.json")
+    )
 
     async def scenario(client):
         return await client.async_nearby(43.2865, 11.6042)

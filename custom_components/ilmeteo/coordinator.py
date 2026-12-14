@@ -12,6 +12,7 @@ to Home Assistant:
   projects them onto "now" with build_snapshot, so the entities keep
   advancing hour by hour even when no request can be sent.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -203,7 +204,9 @@ class IlMeteoCoordinator(DataUpdateCoordinator[Snapshot]):
         for endpoint in plan.endpoints:
             try:
                 if endpoint == ENDPOINT_DAILY:
-                    self._daily = await self.client.async_get_daily(self.place_id, start)
+                    self._daily = await self.client.async_get_daily(
+                        self.place_id, start
+                    )
                 elif endpoint == ENDPOINT_HOURLY:
                     self._hourly = await self.client.async_get_hourly(
                         self.place_id, start, end
@@ -230,7 +233,10 @@ class IlMeteoCoordinator(DataUpdateCoordinator[Snapshot]):
         decision = runtime.status.record_error(err, endpoint, now)
         _LOGGER.warning(
             "iLMeteo %s request for %s failed (%s): %s",
-            endpoint, self.place_name, decision.action, err,
+            endpoint,
+            self.place_name,
+            decision.action,
+            err,
         )
         if decision.action is Action.REAUTH:
             runtime.schedule_save()

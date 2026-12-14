@@ -14,6 +14,7 @@ Hence: stop entirely at the first limit message, and resume only after the
 next Italian midnight plus a random delay, so installations do not all hit
 the gateway in the same second.
 """
+
 from __future__ import annotations
 
 import random
@@ -133,12 +134,12 @@ class QuotaTracker:
         try:
             day = date.fromisoformat(data["day"])
             count = int(data["count"])
-        except (KeyError, TypeError, ValueError):
+        except KeyError, TypeError, ValueError:
             day, count = None, 0
         tracker._day, tracker._count = day, count
         try:
             until = datetime.fromisoformat(data["blocked_until"])
             tracker._blocked_until = until if until.tzinfo else None
-        except (KeyError, TypeError, ValueError):
+        except KeyError, TypeError, ValueError:
             tracker._blocked_until = None
         return tracker

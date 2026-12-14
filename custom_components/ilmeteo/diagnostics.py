@@ -4,6 +4,7 @@ The API key is redacted: diagnostics are meant to be attached to public
 issues. The key's fingerprint is kept, so two locations sharing a key can be
 recognized without revealing it.
 """
+
 from __future__ import annotations
 
 from dataclasses import asdict

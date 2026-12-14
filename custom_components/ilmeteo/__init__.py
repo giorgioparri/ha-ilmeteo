@@ -1,4 +1,5 @@
 """The iLMeteo.it integration (API Gateway backend)."""
+
 from __future__ import annotations
 
 import logging
@@ -57,7 +58,9 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         return False  # downgrade from a future version
     if entry.version < 4:
         _LOGGER.info(
-            "Migrating iLMeteo entry %s from version %s to 4", entry.title, entry.version
+            "Migrating iLMeteo entry %s from version %s to 4",
+            entry.title,
+            entry.version,
         )
         hass.config_entries.async_update_entry(
             entry,

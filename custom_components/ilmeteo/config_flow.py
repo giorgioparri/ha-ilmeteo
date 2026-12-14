@@ -9,6 +9,7 @@ the display name, the optional sensors and the alert settings.
 Every request made here counts against the key's daily quota, exactly as
 the coordinator's do: the client is built with the key's shared counter.
 """
+
 from __future__ import annotations
 
 import logging
@@ -69,6 +70,7 @@ METHOD_BROWSE = "region"
 # ---------------------------------------------------------------------------
 # Selectors shared by setup and options
 # ---------------------------------------------------------------------------
+
 
 def _sensor_selector() -> selector.SelectSelector:
     """Multi-select checklist of optional sensors; labels from translations."""
@@ -136,6 +138,7 @@ def _clean_options(user_input: dict[str, Any]) -> dict[str, Any]:
 # Place lists
 # ---------------------------------------------------------------------------
 
+
 def _distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     """Great-circle distance (haversine), in km."""
     p1, p2 = math.radians(lat1), math.radians(lat2)
@@ -164,12 +167,16 @@ def _place_options(
             label += f" · {km:.0f} km"
         if place.is_alias:
             parent = names.get(place.real_id)
-            label += f" — previsione di {parent}" if parent else " — previsione del comune"
+            label += (
+                f" — previsione di {parent}" if parent else " — previsione del comune"
+            )
         options.append(selector.SelectOptionDict(value=str(place.id), label=label))
     return options
 
 
-def _place_selector(options: list[selector.SelectOptionDict]) -> selector.SelectSelector:
+def _place_selector(
+    options: list[selector.SelectOptionDict],
+) -> selector.SelectSelector:
     return selector.SelectSelector(
         selector.SelectSelectorConfig(
             options=options, mode=selector.SelectSelectorMode.DROPDOWN
@@ -326,7 +333,11 @@ class IlMeteoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="nearby",
             data_schema=vol.Schema(
-                {vol.Required(CONF_PLACE): _place_selector(_place_options(places, origin))}
+                {
+                    vol.Required(CONF_PLACE): _place_selector(
+                        _place_options(places, origin)
+                    )
+                }
             ),
         )
 
@@ -363,7 +374,11 @@ class IlMeteoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="search_results",
             data_schema=vol.Schema(
-                {vol.Required(CONF_PLACE): _place_selector(_place_options(self._places))}
+                {
+                    vol.Required(CONF_PLACE): _place_selector(
+                        _place_options(self._places)
+                    )
+                }
             ),
         )
 
@@ -385,7 +400,9 @@ class IlMeteoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         ]
         return self.async_show_form(
             step_id="region",
-            data_schema=vol.Schema({vol.Required(CONF_REGION): _place_selector(options)}),
+            data_schema=vol.Schema(
+                {vol.Required(CONF_REGION): _place_selector(options)}
+            ),
         )
 
     async def async_step_province(
@@ -411,7 +428,9 @@ class IlMeteoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         ]
         return self.async_show_form(
             step_id="province",
-            data_schema=vol.Schema({vol.Required(CONF_PROVINCE): _place_selector(options)}),
+            data_schema=vol.Schema(
+                {vol.Required(CONF_PROVINCE): _place_selector(options)}
+            ),
         )
 
     async def async_step_place(
@@ -423,7 +442,11 @@ class IlMeteoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="place",
             data_schema=vol.Schema(
-                {vol.Required(CONF_PLACE): _place_selector(_place_options(self._places))}
+                {
+                    vol.Required(CONF_PLACE): _place_selector(
+                        _place_options(self._places)
+                    )
+                }
             ),
         )
 
@@ -488,8 +511,12 @@ class IlMeteoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     vol.Optional(
                         OPT_ALERT_NOTIFICATIONS, default=DEFAULT_ALERT_NOTIFICATIONS
                     ): selector.BooleanSelector(),
-                    vol.Optional(OPT_DPC_ALERT_ENTITY, default=vol.UNDEFINED): _dpc_entity_selector(),
-                    vol.Optional(OPT_DPC_VIGILANCE_ENTITY, default=vol.UNDEFINED): _dpc_entity_selector(),
+                    vol.Optional(
+                        OPT_DPC_ALERT_ENTITY, default=vol.UNDEFINED
+                    ): _dpc_entity_selector(),
+                    vol.Optional(
+                        OPT_DPC_VIGILANCE_ENTITY, default=vol.UNDEFINED
+                    ): _dpc_entity_selector(),
                     vol.Optional(
                         OPT_NOTIFY_TARGETS, default=[]
                     ): _notify_targets_selector(self.hass),
@@ -528,7 +555,9 @@ class IlMeteoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             self._api_key = normalize_key(user_input[CONF_API_KEY])
-            place, error = await self._call("async_get_place", int(entry.data[CONF_CITTA]))
+            place, error = await self._call(
+                "async_get_place", int(entry.data[CONF_CITTA])
+            )
             if error:
                 errors["base"] = error
             elif place is None:
@@ -550,7 +579,9 @@ class IlMeteoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             description_placeholders={"place": entry.data.get(CONF_PLACE_NAME, "")},
         )
 
-    def _share_key_with_waiting_entries(self, current: config_entries.ConfigEntry) -> None:
+    def _share_key_with_waiting_entries(
+        self, current: config_entries.ConfigEntry
+    ) -> None:
         """Give the new key to the other locations without one or with the old one.
 
         After a migration from 1.x every location asks for the key: entering
@@ -599,14 +630,19 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
 
         current_name = self._entry.data.get(CONF_PLACE_NAME, "")
         current_sensors = [
-            s for s in self._entry.options.get(OPT_ENABLED_SENSORS, [])
+            s
+            for s in self._entry.options.get(OPT_ENABLED_SENSORS, [])
             if s in ALL_OPTIONAL_SENSORS
         ]
         current_alerts = self._entry.options.get(
             OPT_ALERT_NOTIFICATIONS, DEFAULT_ALERT_NOTIFICATIONS
         )
-        current_dpc_entity = self._entry.options.get(OPT_DPC_ALERT_ENTITY) or vol.UNDEFINED
-        current_dpc_vigilance = self._entry.options.get(OPT_DPC_VIGILANCE_ENTITY) or vol.UNDEFINED
+        current_dpc_entity = (
+            self._entry.options.get(OPT_DPC_ALERT_ENTITY) or vol.UNDEFINED
+        )
+        current_dpc_vigilance = (
+            self._entry.options.get(OPT_DPC_VIGILANCE_ENTITY) or vol.UNDEFINED
+        )
         current_notify_targets = self._entry.options.get(OPT_NOTIFY_TARGETS, [])
         return self.async_show_form(
             step_id="init",

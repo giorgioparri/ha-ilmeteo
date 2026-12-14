@@ -6,6 +6,7 @@ from the gateway glossary (Glossary_API_Gateway_V02.pdf); the label is used
 here only to check that codes already handled by the 1.x scraper keep the
 condition they had.
 """
+
 import json
 import os
 import sys
@@ -84,9 +85,21 @@ EXPECTED_DAY = {
 
 # Valid HA weather conditions (homeassistant.components.weather).
 HA_CONDITIONS = {
-    "clear-night", "cloudy", "exceptional", "fog", "hail", "lightning",
-    "lightning-rainy", "partlycloudy", "pouring", "rainy", "snowy",
-    "snowy-rainy", "sunny", "windy", "windy-variant",
+    "clear-night",
+    "cloudy",
+    "exceptional",
+    "fog",
+    "hail",
+    "lightning",
+    "lightning-rainy",
+    "partlycloudy",
+    "pouring",
+    "rainy",
+    "snowy",
+    "snowy-rainy",
+    "sunny",
+    "windy",
+    "windy-variant",
 }
 
 
@@ -134,7 +147,9 @@ SCRAPER_1X_CONDITIONS = {
 
 def test_codes_known_to_the_scraper_keep_their_condition():
     # Labels the 1.x scraper already mapped must not change behaviour.
-    shared = {c: label for c, label in GLOSSARY.items() if label in SCRAPER_1X_CONDITIONS}
+    shared = {
+        c: label for c, label in GLOSSARY.items() if label in SCRAPER_1X_CONDITIONS
+    }
     assert len(shared) == 12
     for code, label in shared.items():
         assert outlook_to_condition(code) == SCRAPER_1X_CONDITIONS[label], (code, label)
@@ -145,7 +160,9 @@ def test_unknown_or_missing_code_is_none():
     assert outlook_to_condition(None, is_night=True) is None
     assert outlook_to_condition(0) is None
     assert outlook_to_condition(25) is None
-    assert outlook_to_condition(101) is None  # 1.x sprite night codes are not outlook codes
+    assert (
+        outlook_to_condition(101) is None
+    )  # 1.x sprite night codes are not outlook codes
 
 
 # --- Pouring from precipitation intensity --------------------------------
@@ -165,9 +182,22 @@ def test_pouring_rule_constants():
 def test_rain_becomes_pouring_only_at_strong_intensity():
     for code in (5, 10):
         for intensity in ("STRONG", "REALLY_STRONG"):
-            assert outlook_to_condition(code, intensity=intensity) == "pouring", (code, intensity)
-        for intensity in (None, "ABSENT", "SCANT", "MODERATE", "SUBSTANTIAL", "COPIOUS"):
-            assert outlook_to_condition(code, intensity=intensity) == "rainy", (code, intensity)
+            assert outlook_to_condition(code, intensity=intensity) == "pouring", (
+                code,
+                intensity,
+            )
+        for intensity in (
+            None,
+            "ABSENT",
+            "SCANT",
+            "MODERATE",
+            "SUBSTANTIAL",
+            "COPIOUS",
+        ):
+            assert outlook_to_condition(code, intensity=intensity) == "rainy", (
+                code,
+                intensity,
+            )
 
 
 def test_light_rain_never_pours():
@@ -190,7 +220,9 @@ def test_pouring_on_real_hourly_slots():
 
     def condition(i):
         row = rows[i]
-        return outlook_to_condition(row["outlook"], intensity=row["precipitationDetails"]["intensity"])
+        return outlook_to_condition(
+            row["outlook"], intensity=row["precipitationDetails"]["intensity"]
+        )
 
     assert condition(6) == "pouring"  # 06:00, outlook 10, STRONG, 3.83 mm
     assert condition(5) == "rainy"  # 05:00, outlook 10, SUBSTANTIAL, 1.69 mm
@@ -202,7 +234,10 @@ def test_every_outlook_in_the_fixtures_is_mapped():
         with open(os.path.join(FIXTURES, name), encoding="utf-8") as f:
             rows = json.load(f)[0]["forecasts"]
         for row in rows:
-            assert outlook_to_condition(row["outlook"]) is not None, (name, row["outlook"])
+            assert outlook_to_condition(row["outlook"]) is not None, (
+                name,
+                row["outlook"],
+            )
 
 
 # --- iLMeteo page links ---------------------------------------------------
@@ -220,18 +255,31 @@ def test_page_url_single_word():
 
 def test_page_url_spaces_become_plus():
     # The two districts linked in issue #1.
-    assert place_page_url("Roma Monte Sacro Alto") == "https://www.ilmeteo.it/meteo/roma+monte+sacro+alto"
-    assert place_page_url("Roma Testaccio") == "https://www.ilmeteo.it/meteo/roma+testaccio"
+    assert (
+        place_page_url("Roma Monte Sacro Alto")
+        == "https://www.ilmeteo.it/meteo/roma+monte+sacro+alto"
+    )
+    assert (
+        place_page_url("Roma Testaccio")
+        == "https://www.ilmeteo.it/meteo/roma+testaccio"
+    )
 
 
 # iLMeteo's slugify (Oct 2026), an ICU transliterator: Any-Latin; remove
 # nonspacing marks, punctuation and symbols; Latin-ASCII; lower; collapse
 # spaces; separators -> '+'. Punctuation is removed, not turned into a space.
 
+
 def test_page_url_drops_apostrophes():
     # The site links castiglione+dorcia; castiglione+d'orcia only redirects.
-    assert place_page_url("Castiglione d'Orcia") == "https://www.ilmeteo.it/meteo/castiglione+dorcia"
-    assert place_page_url("Reggio nell'Emilia") == "https://www.ilmeteo.it/meteo/reggio+nellemilia"
+    assert (
+        place_page_url("Castiglione d'Orcia")
+        == "https://www.ilmeteo.it/meteo/castiglione+dorcia"
+    )
+    assert (
+        place_page_url("Reggio nell'Emilia")
+        == "https://www.ilmeteo.it/meteo/reggio+nellemilia"
+    )
 
 
 def test_page_url_drops_punctuation_without_adding_a_separator():
@@ -244,8 +292,13 @@ def test_page_url_drops_symbols():
 
 
 def test_page_url_transliterates_to_ascii():
-    assert place_page_url("St. Ulrich in Gröden") == "https://www.ilmeteo.it/meteo/st+ulrich+in+groden"
-    assert place_page_url("Großkirchheim") == "https://www.ilmeteo.it/meteo/grosskirchheim"
+    assert (
+        place_page_url("St. Ulrich in Gröden")
+        == "https://www.ilmeteo.it/meteo/st+ulrich+in+groden"
+    )
+    assert (
+        place_page_url("Großkirchheim") == "https://www.ilmeteo.it/meteo/grosskirchheim"
+    )
 
 
 def test_page_url_drops_accents():
@@ -253,7 +306,10 @@ def test_page_url_drops_accents():
 
 
 def test_page_url_normalizes_whitespace():
-    assert place_page_url("  Rapolano   Terme ") == "https://www.ilmeteo.it/meteo/rapolano+terme"
+    assert (
+        place_page_url("  Rapolano   Terme ")
+        == "https://www.ilmeteo.it/meteo/rapolano+terme"
+    )
 
 
 def test_page_url_without_a_name_falls_back_to_the_homepage():
@@ -265,6 +321,7 @@ def test_page_url_without_a_name_falls_back_to_the_homepage():
 # Places whose slug the rule cannot produce (iLMeteo's slug list, Nov 2026):
 # mostly duplicate names disambiguated by province, looked up by place id.
 
+
 def test_page_url_uses_the_exception_for_a_duplicate_name():
     assert place_page_url("Brione", 929) == "https://www.ilmeteo.it/meteo/brione-tn"
     assert place_page_url("Salò", 6082) == "https://www.ilmeteo.it/meteo/salo-bs"
@@ -273,7 +330,10 @@ def test_page_url_uses_the_exception_for_a_duplicate_name():
 def test_page_url_uses_the_exception_when_the_slug_differs_from_the_name():
     url = place_page_url("Lauro di San Nicandro Garganico", 20097)
     assert url == "https://www.ilmeteo.it/meteo/lauro-fg"
-    assert place_page_url("Stromboli-878", 25126) == "https://www.ilmeteo.it/meteo/stromboli-878"
+    assert (
+        place_page_url("Stromboli-878", 25126)
+        == "https://www.ilmeteo.it/meteo/stromboli-878"
+    )
 
 
 def test_page_url_accepts_the_place_id_as_a_string():
@@ -282,7 +342,10 @@ def test_page_url_accepts_the_place_id_as_a_string():
 
 
 def test_page_url_falls_back_to_the_rule_for_other_places():
-    assert place_page_url("Rapolano Terme", 5658) == "https://www.ilmeteo.it/meteo/rapolano+terme"
+    assert (
+        place_page_url("Rapolano Terme", 5658)
+        == "https://www.ilmeteo.it/meteo/rapolano+terme"
+    )
     assert place_page_url("Brione") == "https://www.ilmeteo.it/meteo/brione"
 
 
@@ -294,7 +357,10 @@ def test_slug_exceptions_are_well_formed():
     assert len(SLUG_EXCEPTIONS) >= 100
     for place_id, slug in SLUG_EXCEPTIONS.items():
         assert isinstance(place_id, int), place_id
-        assert slug and slug == slug.strip().lower() and " " not in slug, (place_id, slug)
+        assert slug and slug == slug.strip().lower() and " " not in slug, (
+            place_id,
+            slug,
+        )
 
 
 if __name__ == "__main__":
